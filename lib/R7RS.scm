@@ -1795,7 +1795,10 @@
             env))))
   (get
     (lambda (self namespace name)
-      (--> (self.env namespace) (get name))))
+      (let ((value (--> (self.env namespace) (get name))))
+        (if (procedure? value)
+            (unbind value)
+            value))))
   (set
     (lambda (self namespace name value)
       (--> (self.env namespace) (set name value))))
