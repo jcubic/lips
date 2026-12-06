@@ -148,6 +148,28 @@ times.
 ;; ==> hello
 ```
 
+Cyclic code cannot be evaluated, so a mutation that makes `__code__` cyclic is rejected when the
+procedure is called:
+
+```scheme
+(define (square x) (* x x))
+(let ((args (cdr (. square '__code__))))
+  (set-cdr! args args))
+(square 10)
+;; ==> Syntax Error: cyclic structure in code, only quoted data can contain cycles
+```
+
+Quoted data is exempt, because data may contain cycles - only the code around it is checked.
+
+:::caution
+
+The check runs again after every destructive pair operation: `set-car!`, `set-cdr!`, `set-object!`
+and `append!`. Writing `car` or `cdr` straight onto a `Pair` object from JavaScript does not go
+through any of them, so a cycle introduced that way is not reported and the procedure fails in the
+evaluator instead.
+
+:::
+
 The first expression of the procedure is a doc string, unless a string is the only expression,
 in that case it's a return value. To access doc string you can use `help` or `__doc__`.
 
