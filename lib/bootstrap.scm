@@ -809,6 +809,42 @@
         (lips.Pair.from_array args))))
 
 ;; -----------------------------------------------------------------------------
+(define (command-name)
+  "(command-name)
+
+   Returns the LIPS script that was executed or #f."
+  (let ((name (car (command-line))))
+    (and (> (length name) 0) name)))
+
+;; -----------------------------------------------------------------------------
+(define (command-args)
+  "(command-args)
+
+   Returns the list of arguments for LIPS script that was executed."
+  (cdr (command-line)))
+
+;; -----------------------------------------------------------------------------
+(define (script-file)
+  "(script-file)
+
+   Returns absolute path for LIPS script that was executed or #f."
+  (let ((name (command-name)))
+    (and name
+         (not (browser?))
+         (let ((path (require "path")))
+           (path.resolve name)))))
+
+;; -----------------------------------------------------------------------------
+(define (script-directory)
+  "(script-directory)
+
+   Returns absolute path for directory of LIPS script that was executed or #f."
+  (let ((filename (script-file)))
+    (and filename
+         (let ((path (require "path")))
+           (path.dirname filename)))))
+
+;; -----------------------------------------------------------------------------
 (define (flush-output . rest)
   "(flush-output [port])
 
