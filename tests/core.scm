@@ -1326,12 +1326,43 @@ This function returns the car (item 1) of the list.")
                    (match #/Expecting object or function got boolean/))
               #("Expecting object or function got boolean"))))
 
+;; A cyclic quoted datum is legal data wherever it is written. Inside a lambda
+;; body it is still data, so the cycle check has to stop at the quotation the
+;; same way it does at top level.
+(test "should allow cyclic quoted data in a lambda body"
+      (lambda (t)
+        (t.plan 3)
+        (define (f) '#0=(1 2 . #0#))
+        (t.is (car (f)) 1)
+        (t.is (caddr (f)) 1)
+        (t.is (car '#0=(1 2 . #0#)) 1)))
+
+;; An operator that does not resolve has its operands treated as data, because
+;; it may be a macro defined by a later form. That verdict depends on the
+;; environment, so it cannot be cached: once the operator resolves to a
+;; function its operands are code, and a cycle in them has to be rejected.
+;;
+;; The sequence runs at the top level, with the message captured as soon as it
+;; is raised. Anything in between - an internal define, a --> call - mutates a
+;; pair of its own and would invalidate the cached check for an unrelated
+;; reason, hiding what this is about.
+(define (cycle-late-op) (later-op (list 1 1)))
+(let ((op (cadr (caddr cycle-late-op.__code__))))
+  (set-cdr! (cddr op) (cdr op)))
+(try (cycle-late-op) (catch (e) #f))
+(define (later-op x) x)
+(define late-op-message (try (cycle-late-op) (catch (e) e.message)))
+
+(test "should reject cycles under an operator that resolves later"
+      (lambda (t)
+        (t.is (--> late-op-message (match #/cyclic/)) #("cyclic"))))
+
 ;; A pair carries cycle labels only after mark_cycles has walked it, which
 ;; printing and an environment lookup both do. Structure built in JavaScript
 ;; never went through either, so is_cycle has to find the cycle itself.
 (test "is_cycle finds a cycle that was never labelled"
       (lambda (t)
-        (t.plan 4)
+        (t.plan 5)
         (define raw-is-cycle
           (Function "lips" "cyclic"
                     "const l = lips.Pair.from_array([1, 2]);
@@ -1339,10 +1370,13 @@ This function returns the car (item 1) of the list.")
                      return l.is_cycle();"))
         (t.is (raw-is-cycle lips #f) #f)
         (t.is (raw-is-cycle lips #t) #t)
-        ;; a labelled structure still answers correctly, and stays printable
+        ;; is_cycle has to leave the labels behind: length() stops on the
+        ;; have-cycles mark and walks forever without it, and the printer needs
+        ;; them to produce the datum label
         (let ((p (list 1 2)))
           (set-cdr! (cdr p) p)
           (t.is (--> p (is_cycle)) #t)
+          (t.is (length p) 1)
           (t.is (repr p) "#0=(1 2 . #0#)"))))
 
 ;; TODO

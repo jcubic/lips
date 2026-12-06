@@ -3929,8 +3929,8 @@ Pair.fromObject = function(obj) {
 
 // ----------------------------------------------------------------------
 Pair.prototype.reduce = function(fn) {
-    var node = this;
-    var result = nil;
+    let node = this;
+    let result = nil;
     while (true) {
         if (!is_nil(node)) {
             result = fn(result, node.car);
@@ -3947,14 +3947,15 @@ Pair.prototype.reverse = function() {
     if (this.have_cycles()) {
         throw new Error("You can't reverse list that have cycles");
     }
-    var node = this;
-    var prev = nil;
+    let node = this;
+    let prev = nil;
     while (!is_nil(node)) {
-        var next = node.cdr;
+        const next = node.cdr;
         node.cdr = prev;
         prev = node;
         node = next;
     }
+    pair_mutated();
     return prev;
 };
 
@@ -4298,7 +4299,11 @@ Pair.prototype.have_cycles = function(name = null) {
 // structure itself and follows the cdr spine iteratively, so a long list and a
 // cyclic one both terminate.
 Pair.prototype.is_cycle = function() {
-    return has_cycle(this);
+    if (!has_cycle(this)) {
+        return false;
+    }
+    mark_cycles(this);
+    return true;
 };
 
 // ----------------------------------------------------------------------------
@@ -4383,9 +4388,13 @@ function is_quotation(node) {
 // :: checked. `quasiquote` is skipped for the same reason, which means a
 // :: cycle reachable only through an `unquote` is not detected.
 // ----------------------------------------------------------------------
-function code_has_cycle(root, env, force = false) {
+function code_has_cycle(root, env, force = false, info = null) {
     const gray = new Set();
     const black = new Set();
+    // How NODE's operands are to be read. GUESS means they are taken for data
+    // on a classification that can change - the operator does not resolve yet,
+    // so binding that name would turn them into code.
+    const CODE = 0, DATA = 1, GUESS = 2;
     // Whether NODE's operands are data rather than code. They are when the
     // operator is a user macro - the macro consumes them, and only its
     // EXPANSION is code, which is checked separately when it comes back.
@@ -4395,9 +4404,9 @@ function code_has_cycle(root, env, force = false) {
     // form is walked either way, so the common shapes are still caught).
     // Internal macros (if/begin/set!/define/let) evaluate their operands
     // directly, so those operands are still code.
-    function skip_operands(node) {
+    function classify_operands(node) {
         if (!env || !(node.car instanceof LSymbol)) {
-            return false;
+            return CODE;
         }
         // a gensym's name is a JS Symbol, which has no property path
         const name = node.car.valueOf();
@@ -4410,18 +4419,18 @@ function code_has_cycle(root, env, force = false) {
         // access is never a macro, so its operands are code either way.
         const ref = env.ref(name);
         if (!ref) {
-            return !dotted;
+            return dotted ? CODE : GUESS;
         }
         try {
             const value = ref.get(name, { throwError: false });
             if (typeof value === 'undefined') {
-                return true;
+                return GUESS;
             }
-            return is_macro(value) && !is_internal_macro(value);
+            return is_macro(value) && !is_internal_macro(value) ? DATA : CODE;
         } catch (e) {
             // the internal-macro table is still in its temporal dead zone
             // while this module is itself being evaluated
-            return true;
+            return GUESS;
         }
     }
     function visit(node) {
@@ -4436,7 +4445,7 @@ function code_has_cycle(root, env, force = false) {
         // set when the operator is a macro: its operands are skipped, but the
         // spine of the CALL is still code and has to be walked - `(m . <cyclic>)`
         // asks the macro to match infinitely many arguments
-        let operands = false;
+        let operands = CODE;
         while (is_pair(node)) {
             if (gray.has(node)) { cycle = true; break; }
             if (black.has(node)) { break; }
@@ -4446,12 +4455,20 @@ function code_has_cycle(root, env, force = false) {
                 if (!force && is_quotation(node)) {
                     break;
                 }
-                operands = skip_operands(node);
+                operands = classify_operands(node);
                 head = false;
             }
-            if (!operands && is_pair(node.car) && visit(node.car)) {
-                cycle = true;
-                break;
+            if (is_pair(node.car)) {
+                if (operands === CODE) {
+                    if (visit(node.car)) {
+                        cycle = true;
+                        break;
+                    }
+                } else if (operands === GUESS && info) {
+                    // a sub-form was left unwalked on a classification that can
+                    // change, so this verdict must not outlive the environment
+                    info.provisional = true;
+                }
             }
             node = node.cdr;
         }
@@ -4471,8 +4488,8 @@ function code_has_cycle(root, env, force = false) {
 // :: evaluator (a whole form) and where a macro or syntax extension hands
 // :: back an expansion, never per evaluation step.
 // ----------------------------------------------------------------------
-function check_code_cycles(code, env, force = false) {
-    if (is_pair(code) && code_has_cycle(code, env, force)) {
+function check_code_cycles(code, env, force = false, info = null) {
+    if (is_pair(code) && code_has_cycle(code, env, force, info)) {
         const e = new Error('Syntax Error: cyclic structure in code, only quoted ' +
                             'data can contain cycles');
         // the offending form is the only frame available: the error is raised
@@ -11100,10 +11117,13 @@ var global_env = new Environment({
             // has to run before code.car.length() below, which walks a cyclic
             // argument list forever. Code that is unchanged since the last
             // accepted check cannot have become cyclic, and this runs on every
-            // single call.
+            // single call - but a verdict that rested on an operator which does
+            // not resolve yet is not kept, because binding that name turns its
+            // operands from data into code.
             if (checked_code !== code || checked_mutations !== pair_mutations) {
-                check_code_cycles(code, self);
-                checked_code = code;
+                const info = {};
+                check_code_cycles(code, self, false, info);
+                checked_code = info.provisional ? null : code;
                 checked_mutations = pair_mutations;
             }
             let __doc__;
@@ -13566,9 +13586,6 @@ function lambda_scope(self, fn, code, args, { use_dynamic, error, cc, dynamic_en
     }
     let name = code.car;
     let i = 0;
-    if (is_pair(code.car)) {
-        check_code_cycles(code.car, env, true);
-    }
     if (name instanceof LSymbol || !is_nil(name)) {
         while (true) {
             if (!is_nil(name.car)) {
