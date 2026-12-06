@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795977096659,
+  "lastUpdate": 1796516384174,
   "repoUrl": "https://github.com/jcubic/lips",
   "entries": {
     "LIPS interpreter benchmark": [
@@ -6877,6 +6877,72 @@ window.BENCHMARK_DATA = {
             "range": "±0.61%",
             "unit": "ops/sec",
             "extra": "96 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "akysil@users.noreply.github.com",
+            "name": "akysil",
+            "username": "akysil"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b7c81494bb817d38ddb78e49416c7cba028f87d9",
+          "message": "add missing SRFI-193 procedures to the standard library (#597)\n\ncommand-name, command-args, script-file and script-directory were only\ndefined in lib/srfi/193.scm, which is not part of the bundled standard\nlibrary, so they were unbound even though SRFI-193 is listed as builtin.\nscript-file also failed because it used path without requiring it.\nMove them next to command-line in lib/bootstrap.scm.",
+          "timestamp": "2026-12-06T01:18:03+01:00",
+          "tree_id": "17bf03b3c2fc9199bb4db6266ee9f62ea0ed5b81",
+          "url": "https://github.com/jcubic/lips/commit/b7c81494bb817d38ddb78e49416c7cba028f87d9"
+        },
+        "date": 1796516383355,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "array-map: pow",
+            "value": 86469.18,
+            "range": "±1.83%",
+            "unit": "ops/sec",
+            "extra": "89 samples"
+          },
+          {
+            "name": "array-map: mix",
+            "value": 86448.75,
+            "range": "±0.77%",
+            "unit": "ops/sec",
+            "extra": "91 samples"
+          },
+          {
+            "name": "recursion: nested loops",
+            "value": 99.11,
+            "range": "±0.87%",
+            "unit": "ops/sec",
+            "extra": "6 samples"
+          },
+          {
+            "name": "array-map: string",
+            "value": 37168.13,
+            "range": "±0.53%",
+            "unit": "ops/sec",
+            "extra": "87 samples"
+          },
+          {
+            "name": "recursion: fib(18)",
+            "value": 1581.77,
+            "range": "±0.48%",
+            "unit": "ops/sec",
+            "extra": "34 samples"
+          },
+          {
+            "name": "recursion: fib-map",
+            "value": 90107.14,
+            "range": "±0.77%",
+            "unit": "ops/sec",
+            "extra": "91 samples"
           }
         ]
       }
