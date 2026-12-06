@@ -3908,7 +3908,7 @@
 (define-class %Promise Object
   (constructor (lambda (self done value)
                  (set-object! self '__done__ done)
-                 (set-object! self '__value__ value))))
+                 (set-object! self '__value__ value #t))))
 
 ;; -----------------------------------------------------------------------------
 (set-repr! %Promise (lambda (self)
@@ -3965,7 +3965,7 @@
 
    Helper function to update promise created with make-promise based on new values."
   (set-object! old '__done__ new.__done__)
-  (set-object! old '__value__ new.__value__)
+  (set-object! old '__value__ new.__value__ #t)
   (set-object! new '__done__ old.__done__))
 
 ;; -----------------------------------------------------------------------------

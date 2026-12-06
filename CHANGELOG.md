@@ -2,6 +2,7 @@
 ### Bugfix
 * fix unboxing values in `vector-set!` and `vector-fill!` [#598](https://github.com/jcubic/lips/issues/598)
 * include SRFI-193 procedures with the standard library
+* fix unboxing values from promises (`delay`)
 
 ## 1.0.0-beta.24
 ### Breaking
