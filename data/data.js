@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796516384174,
+  "lastUpdate": 1796548191603,
   "repoUrl": "https://github.com/jcubic/lips",
   "entries": {
     "LIPS interpreter benchmark": [
@@ -6943,6 +6943,72 @@ window.BENCHMARK_DATA = {
             "range": "±0.77%",
             "unit": "ops/sec",
             "extra": "91 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jcubic@jcubic.pl",
+            "name": "Jakub Jankiewicz",
+            "username": "jcubic"
+          },
+          "committer": {
+            "email": "jcubic@jcubic.pl",
+            "name": "Jakub Jankiewicz",
+            "username": "jcubic"
+          },
+          "distinct": true,
+          "id": "73f3fa8098d8b10ee848fda05aca32e646a162ab",
+          "message": "update CHANGELOG",
+          "timestamp": "2026-12-06T10:08:03+01:00",
+          "tree_id": "e210797b68dc8075f9ea9ad1d37b45ef65034c22",
+          "url": "https://github.com/jcubic/lips/commit/73f3fa8098d8b10ee848fda05aca32e646a162ab"
+        },
+        "date": 1796548191097,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "array-map: pow",
+            "value": 84721.33,
+            "range": "±1.2%",
+            "unit": "ops/sec",
+            "extra": "92 samples"
+          },
+          {
+            "name": "array-map: mix",
+            "value": 84417.41,
+            "range": "±0.66%",
+            "unit": "ops/sec",
+            "extra": "94 samples"
+          },
+          {
+            "name": "recursion: nested loops",
+            "value": 110.86,
+            "range": "±0.71%",
+            "unit": "ops/sec",
+            "extra": "7 samples"
+          },
+          {
+            "name": "array-map: string",
+            "value": 36133.66,
+            "range": "±0.82%",
+            "unit": "ops/sec",
+            "extra": "89 samples"
+          },
+          {
+            "name": "recursion: fib(18)",
+            "value": 1571.65,
+            "range": "±0.4%",
+            "unit": "ops/sec",
+            "extra": "38 samples"
+          },
+          {
+            "name": "recursion: fib-map",
+            "value": 88310.9,
+            "range": "±0.67%",
+            "unit": "ops/sec",
+            "extra": "95 samples"
           }
         ]
       }
