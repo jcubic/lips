@@ -15,6 +15,10 @@ format: md
 All versions of LIPS Scheme. It includes all features, bugfixes and breaking changes.
 
 
+## 1.0.0-beta.25
+### Bugfix
+* fix unboxing values in `vector-set!` and `vector-fill!` [#598](https://github.com/jcubic/lips/issues/598)
+
 ## 1.0.0-beta.24
 ### Breaking
 * string interpolation is now `$" ... "`

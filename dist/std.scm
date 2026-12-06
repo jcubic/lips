@@ -809,6 +809,42 @@
         (lips.Pair.from_array args))))
 
 ;; -----------------------------------------------------------------------------
+(define (command-name)
+  "(command-name)
+
+   Returns the LIPS script that was executed or #f."
+  (let ((name (car (command-line))))
+    (and (> (length name) 0) name)))
+
+;; -----------------------------------------------------------------------------
+(define (command-args)
+  "(command-args)
+
+   Returns the list of arguments for LIPS script that was executed."
+  (cdr (command-line)))
+
+;; -----------------------------------------------------------------------------
+(define (script-file)
+  "(script-file)
+
+   Returns absolute path for LIPS script that was executed or #f."
+  (let ((name (command-name)))
+    (and name
+         (not (browser?))
+         (let ((path (require "path")))
+           (path.resolve name)))))
+
+;; -----------------------------------------------------------------------------
+(define (script-directory)
+  "(script-directory)
+
+   Returns absolute path for directory of LIPS script that was executed or #f."
+  (let ((filename (script-file)))
+    (and filename
+         (let ((path (require "path")))
+           (path.dirname filename)))))
+
+;; -----------------------------------------------------------------------------
 (define (flush-output . rest)
   "(flush-output [port])
 
@@ -2366,12 +2402,12 @@
 
 ;; -----------------------------------------------------------------------------
 (define (vector-set! vector i obj)
-  "(vector-set! vector i obj)
+  "(vector-set! vec n value)
 
-   Set obj as value in vector at position i."
+   Function that sets nth item of the vector to value."
   (typecheck "vector-set!" vector "array" 1)
   (typecheck "vector-set!" i "number" 2)
-  (set-object! vector i obj))
+  (set-object! vector i obj #t))
 
 ;; -----------------------------------------------------------------------------
 (define (%number-type type x)
@@ -3238,15 +3274,6 @@
   (. vec n))
 
 ;; -----------------------------------------------------------------------------
-(define (vector-set! vec n value)
-  "(vector-set! vec n value)
-
-   Function that sets nth item of the vector to value."
-  (typecheck "vector-ref" vec "array" 1)
-  (typecheck "vector-ref" n "number" 2)
-  (set-object! vec n value))
-
-;; -----------------------------------------------------------------------------
 (define (vector-fill! vec value)
   "(vector-fill! vec value)
 
@@ -3255,7 +3282,7 @@
   (let recur ((n (- (length vec) 1)))
     (if (>= n 0)
         (begin
-          (set-object! vec n value)
+          (set-object! vec n value #t)
           (recur (- n 1))))))
 
 ;; -----------------------------------------------------------------------------
@@ -5588,7 +5615,10 @@
             env))))
   (get
     (lambda (self namespace name)
-      (--> (self.env namespace) (get name))))
+      (let ((value (--> (self.env namespace) (get name))))
+        (if (procedure? value)
+            (unbind value)
+            value))))
   (set
     (lambda (self namespace name value)
       (--> (self.env namespace) (set name value))))

@@ -286,12 +286,12 @@
 
 ;; -----------------------------------------------------------------------------
 (define (vector-set! vector i obj)
-  "(vector-set! vector i obj)
+  "(vector-set! vec n value)
 
-   Set obj as value in vector at position i."
+   Function that sets nth item of the vector to value."
   (typecheck "vector-set!" vector "array" 1)
   (typecheck "vector-set!" i "number" 2)
-  (set-object! vector i obj))
+  (set-object! vector i obj #t))
 
 ;; -----------------------------------------------------------------------------
 (define (%number-type type x)
@@ -1158,15 +1158,6 @@
   (. vec n))
 
 ;; -----------------------------------------------------------------------------
-(define (vector-set! vec n value)
-  "(vector-set! vec n value)
-
-   Function that sets nth item of the vector to value."
-  (typecheck "vector-ref" vec "array" 1)
-  (typecheck "vector-ref" n "number" 2)
-  (set-object! vec n value))
-
-;; -----------------------------------------------------------------------------
 (define (vector-fill! vec value)
   "(vector-fill! vec value)
 
@@ -1175,7 +1166,7 @@
   (let recur ((n (- (length vec) 1)))
     (if (>= n 0)
         (begin
-          (set-object! vec n value)
+          (set-object! vec n value #t)
           (recur (- n 1))))))
 
 ;; -----------------------------------------------------------------------------

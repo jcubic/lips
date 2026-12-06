@@ -1187,11 +1187,25 @@ it no longer accept write to that port.
 Close input or output port.
 ```
 
+## command-args
+```
+(command-args)
+
+Returns the list of arguments for LIPS script that was executed.
+```
+
 ## command-line
 ```
 (command-line)
 
 Returns the command line arguments, or an empty list if not running under Node.js.
+```
+
+## command-name
+```
+(command-name)
+
+Returns the LIPS script that was executed or #f.
 ```
 
 ## complement
@@ -3643,6 +3657,20 @@ otherwise it return #f.
 
 Returns new Environment object for given Scheme Spec version.
 Only argument 5 is supported that create environment for R5RS.
+```
+
+## script-directory
+```
+(script-directory)
+
+Returns absolute path for directory of LIPS script that was executed or #f.
+```
+
+## script-file
+```
+(script-file)
+
+Returns absolute path for LIPS script that was executed or #f.
 ```
 
 ## search
