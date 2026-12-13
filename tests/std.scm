@@ -400,3 +400,15 @@
         (t.is (filter #/foo/ '("bar" "foo" "baz" "foo")) '("foo" "foo"))
         (t.is (filter odd? '(1 2 3 4)) '(1 3))
         (t.is (filter odd? '(0 0 0 0)) '())))
+
+(test "define-library: exported function gets original vector #594"
+      (lambda (t)
+        (define-library (test-594 lib)
+          (begin
+            (define (modify! v)
+              (vector-set! v 0 99)))
+          (export modify!))
+        (import (test-594 lib))
+        (let ((v (vector 1 2 3)))
+          (modify! v)
+          (t.is v #(99 2 3)))))
