@@ -1807,7 +1807,7 @@
 (define (%import-name library namespace names)
   `(begin
     ,@(map (lambda (name)
-             `(define ,name (--> ,library (get ',namespace ',name))))
+             `(define ,name (unbind (--> ,library (get ',namespace ',name)))))
            names)))
 
 ;; -----------------------------------------------------------------------------
