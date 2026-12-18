@@ -540,7 +540,12 @@
         (t.is (modulo -13 -4) -1)
         (t.is (remainder -13 -4) -1)
 
-        (t.is (remainder -13 -4.0) -1.0)))
+        (t.is (remainder -13 -4.0) -1.0)
+
+        (t.is (modulo -1 3) 2)
+        (t.is (modulo 1 -3) -2)
+        (t.is (modulo -1 (expt 2 70)) 1180591620717411303423)
+        (t.is (floor-remainder -2 7) 5)))
 
 (test "operator +"
       (lambda (t)
@@ -1275,7 +1280,19 @@
       (lambda (t)
         (t.is (ceiling 2.3) 3.0)
         (t.is (ceiling 10/3) 4)
-        (t.is (ceiling -10/3) -3)))
+        (t.is (ceiling -10/3) -3)
+        (t.is (ceiling 1/3) 1)
+        (t.is (ceiling -1/3) 0)
+        (t.is (ceiling (/ 1 -3)) 0)))
+
+(test "floor"
+      (lambda (t)
+        (t.is (floor 10/3) 3)
+        (t.is (floor -10/3) -4)
+        (t.is (floor 1/3) 0)
+        (t.is (floor -1/3) -1)
+        (t.is (floor (/ 1 -3)) -1)
+        (t.is (floor (/ -1 (expt 2 70))) -1)))
 
 (test "rationalize"
       (lambda (t)

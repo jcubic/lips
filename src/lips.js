@@ -8613,7 +8613,9 @@ LRational.prototype.floor = function() {
     const denom = this.__denom__.__value__;
     if (LNumber.isNative(num) && LNumber.isNative(denom)) {
         const { remainder, quotient } = this._rem_quot();
-        if (quotient < 0 && remainder !== 0) {
+        // quotient is truncated toward zero (it is 0 when |x| < 1), so check
+        // the sign of the fraction part (the denominator can be negative)
+        if (remainder != 0 && (remainder < 0) !== (denom < 0)) {
             if (LNumber.isBigInteger(quotient)) {
                 return LNumber(quotient - 1n);
             }
@@ -8664,7 +8666,7 @@ LRational.prototype.ceil = function() {
     const denom = this.__denom__.__value__;
     if (LNumber.isNative(num) && LNumber.isNative(denom)) {
         const { remainder, quotient } = this._rem_quot();
-        if (quotient > 0 && remainder !== 0) {
+        if (remainder != 0 && (remainder < 0) === (denom < 0)) {
             if (LNumber.isBigInteger(quotient)) {
                 return LNumber(quotient + 1n);
             }
