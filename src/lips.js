@@ -8019,6 +8019,20 @@ LNumber.prototype.cmp = function(n) {
     return lhs < rhs ? -1 : (lhs > rhs ? 1 : 0);
 };
 // -------------------------------------------------------------------------
+// :: used by min and max: returns a when a.cmp(b) is equal to order, b otherwise
+// -------------------------------------------------------------------------
+function pick_number(a, b, order) {
+    const is_first = a.cmp(b) === order;
+    const [x, y] = a.coerce(b);
+    if (x.__type__ !== 'rational') {
+        // the result is inexact if any of the arguments is inexact
+        return is_first ? x : y;
+    }
+    // coerce changes an integer into a rational (e.g. 2 into 2/1), which is no
+    // longer an integer, so exact numbers are returned as they are
+    return is_first ? a : b;
+}
+// -------------------------------------------------------------------------
 // :: COMPLEX TYPE
 // -------------------------------------------------------------------------
 function LComplex(n, force = false) {
@@ -12487,8 +12501,7 @@ var global_env = new Environment({
             throw new RuntimeError('min require at list 1 argument');
         }
         return args.reduce(binary_math_op(function(a, b) {
-            ([a, b] = a.coerce(b));
-            return same_cmp(a, b) === -1 ? a : b;
+            return pick_number(a, b, -1);
         }));
     }, `(min n1 n2 ...)
 
@@ -12499,8 +12512,7 @@ var global_env = new Environment({
             throw new RuntimeError('max require at list 1 argument');
         }
         return args.reduce(binary_math_op(function(a, b) {
-            ([a, b] = a.coerce(b));
-            return same_cmp(a, b) === 1 ? a : b;
+            return pick_number(a, b, 1);
         }));
     }, `(max n1 n2 ...)
 
