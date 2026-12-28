@@ -3677,6 +3677,10 @@ function Pair(car, cdr) {
     this.cdr = cdr;
 }
 // ----------------------------------------------------------------------
+function circular_list_error(name) {
+    return new TypeError(`${name}: argument is not a list (it has a cycle)`);
+}
+// ----------------------------------------------------------------------
 function to_array(name, deep) {
     return function recur(list) {
         typecheck(name, list, ['pair', 'nil']);
@@ -3688,7 +3692,7 @@ function to_array(name, deep) {
         while (true) {
             if (is_pair(node)) {
                 if (node.have_cycles('cdr')) {
-                    break;
+                    throw circular_list_error(name);
                 }
                 var car = node.car;
                 if (deep && is_pair(car)) {
@@ -11561,6 +11565,9 @@ var global_env = new Environment({
             let result = nil;
             let node = arg;
             while (is_pair(node)) {
+                if (node.have_cycles('cdr')) {
+                    throw circular_list_error('reverse');
+                }
                 result = new Pair(node.car, result);
                 node = node.cdr;
             }
@@ -11977,7 +11984,14 @@ var global_env = new Environment({
             return 0;
         }
         if (is_pair(obj)) {
-            return obj.length();
+            let len = 0;
+            for (let node = obj; is_pair(node); node = node.cdr) {
+                if (node.have_cycles('cdr')) {
+                    throw circular_list_error('length');
+                }
+                len++;
+            }
+            return len;
         }
         if ("length" in obj) {
             return obj.length;

@@ -36,3 +36,24 @@
           (set-cdr! (cadr x) (cdr x))
           (set-cdr! (cddr x) x)
           (t.is (repr x) "#0=(1 . #1=((2 . #1#) 3 . #0#))"))))
+
+(test "circular list is not a list"
+      (lambda (t)
+        (let ((x (list 1 2 3)))
+          (set-cdr! (cddr x) x)
+          (t.is (to.throw (length x)) #t)
+          (t.is (to.throw (list->array x)) #t)
+          (t.is (to.throw (reverse x)) #t)
+          (t.is (to.throw (apply + x)) #t))
+        ;; the cycle does not have to include the first pair
+        (let ((x (list 1 2 3 4)))
+          (set-cdr! (cdddr x) (cdr x))
+          (t.is (to.throw (length x)) #t)
+          (t.is (to.throw (list->array x)) #t)
+          (t.is (to.throw (reverse x)) #t))
+        ;; a sublist shared by two pairs is not a cycle
+        (let* ((tail (list 3 4))
+               (x (list 1 2 tail tail)))
+          (t.is (length x) 4)
+          (t.is (list->array x) (vector 1 2 tail tail))
+          (t.is (reverse x) (list tail tail 2 1)))))
